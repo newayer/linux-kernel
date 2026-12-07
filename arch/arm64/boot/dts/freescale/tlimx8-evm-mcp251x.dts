@@ -1,0 +1,72 @@
+/*
+ * Copyright (C) 2015 GuangZhou Tronlong co., LTD - http://www.tronlong.com
+ *
+ * This program is free software; you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License version 2 as
+ * published by the Free Software Foundation.
+ */
+
+/* Devicetree for TL2525I hardware module */
+
+#include "tlimx8-evm.dts"
+
+/{
+	model = "TLIMX8-EVM MCP251x";
+
+	spi-gpio {
+		compatible = "spi-gpio";
+		#address-cells = <1>;
+		#size-cells = <0>;
+		pinctrl-names = "default";
+		pinctrl-0 = <&pinctrl_spi_gpios>;
+		pinctrl-1 = <&pinctrl_can_int_pins>;
+		sck-gpios = <&gpio4 25 0>;
+		miso-gpios = <&gpio4 22 0>;
+		mosi-gpios = <&gpio4 26 0>;
+		cs-gpios = <&gpio4 24 0
+					&gpio4 23 0>;
+		num-chipselects = <2>;
+		status = "okay";
+
+		mcp2515_can0: mcp2515@0 {
+			compatible = "microchip,mcp2515";
+			reg = <0>;
+			spi-max-frequency = <10000000>;
+			clocks = <&clk IMX8MM_CLK_DUMMY>;
+			oscillator_frequency = <16000000>;
+			interrupt-parent = <&gpio4>;
+			interrupts = <21 IRQ_TYPE_LEVEL_LOW>;
+			status = "okay";
+		};
+
+		mcp2515_can1: mcp2515@1 {
+			compatible = "microchip,mcp2515";
+			reg = <1>;
+			spi-max-frequency = <10000000>;
+			clocks = <&clk IMX8MM_CLK_DUMMY>;
+			oscillator_frequency = <16000000>;
+			interrupt-parent = <&gpio4>;
+			interrupts = <27 IRQ_TYPE_LEVEL_LOW>;
+			status = "okay";
+		};
+	};
+};
+
+&iomuxc {
+	pinctrl_spi_gpios: spi_gpios {
+		fsl,pins = <
+			MX8MM_IOMUXC_SAI2_RXC_GPIO4_IO22	0x00000116
+			MX8MM_IOMUXC_SAI2_TXC_GPIO4_IO25	0x00000116
+			MX8MM_IOMUXC_SAI2_TXD0_GPIO4_IO26	0x00000116
+			MX8MM_IOMUXC_SAI2_TXFS_GPIO4_IO24	0x00001916
+			MX8MM_IOMUXC_SAI2_RXD0_GPIO4_IO23	0x00000116
+		>;
+	};
+
+	pinctrl_can_int_pins: can_int_pins {
+		fsl,pins = <
+			MX8MM_IOMUXC_SAI2_MCLK_GPIO4_IO27	0x00000116
+			MX8MM_IOMUXC_SAI2_RXFS_GPIO4_IO21	0x00000116
+		>;
+	};
+};

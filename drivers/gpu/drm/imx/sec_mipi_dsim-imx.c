@@ -88,6 +88,7 @@ static void imx_sec_dsim_encoder_helper_enable(struct drm_encoder *encoder)
 
 	struct imx_sec_dsim_device *dsim_dev = enc_to_dsim(encoder);
 
+	pm_runtime_enable(dsim_dev->dev);
 	pm_runtime_get_sync(dsim_dev->dev);
 
 	if (dsim_dev->blk_ctl) {
@@ -111,7 +112,11 @@ static void imx_sec_dsim_encoder_helper_disable(struct drm_encoder *encoder)
 		dev_err(dsim_dev->dev, "deassert mipi_reset failed\n");
 
 	pm_runtime_put_sync(dsim_dev->dev);
+	pm_runtime_disable (dsim_dev->dev);
 }
+
+extern int sec_mipi_dsim_init_pll_out_late(void *driver_private);
+static bool reset_disp_flag = true;
 
 static int imx_sec_dsim_encoder_helper_atomic_check(struct drm_encoder *encoder,
 						    struct drm_crtc_state *crtc_state,
@@ -125,6 +130,11 @@ static int imx_sec_dsim_encoder_helper_atomic_check(struct drm_encoder *encoder,
 	struct drm_display_mode *adjusted_mode = &crtc_state->adjusted_mode;
 	struct imx_crtc_state *imx_crtc_state = to_imx_crtc_state(crtc_state);
 	struct drm_display_info *display_info = &conn_state->connector->display_info;
+
+	if (reset_disp_flag) {
+		ret = sec_mipi_dsim_init_pll_out_late(bridge->driver_private);
+		reset_disp_flag = false;
+	}
 
 	num_bus_formats = display_info->num_bus_formats;
 	if (unlikely(!num_bus_formats))
@@ -318,21 +328,25 @@ static int imx_sec_dsim_bind(struct device *dev, struct device *master,
 		dsim_dev->blk_ctl = NULL;
 	}
 
+
 	ret = drm_encoder_init(drm_dev, encoder,
 			       &imx_sec_dsim_encoder_funcs,
 			       DRM_MODE_ENCODER_DSI, dev_name(dev));
 	if (ret)
 		return ret;
 
-	pm_runtime_enable(dev);
+	/* do not control pm when probe, move to encoder enable func */
+	/* pm_runtime_enable(dev); */
 
 	/* bind sec dsim bridge */
 	ret = sec_mipi_dsim_bind(dev, master, data, encoder, res, irq, pdata);
 	if (ret) {
 		dev_err(dev, "failed to bind sec dsim bridge: %d\n", ret);
-		pm_runtime_disable(dev);
+		/* do not close even bind failed */
+		/* pm_runtime_disable(dev); */
 		drm_encoder_cleanup(encoder);
 		sec_dsim_of_put_resets(dsim_dev);
+
 
 		/* If no panel or bridge connected, just return 0
 		 * to make component core to believe it is bound
@@ -358,7 +372,8 @@ static void imx_sec_dsim_unbind(struct device *dev, struct device *master,
 	if (!dsim_dev->encoder.dev)
 		return;
 
-	pm_runtime_disable(dev);
+	/* do not control pm in unbind func, move to encoder disable func */
+	/* pm_runtime_disable(dev); */
 
 	drm_encoder_cleanup(&dsim_dev->encoder);
 

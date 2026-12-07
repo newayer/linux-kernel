@@ -39,6 +39,7 @@
 #include <linux/spi/spi.h>
 #include <linux/uaccess.h>
 #include <linux/regulator/consumer.h>
+#include <linux/of.h>
 
 /* SPI interface instruction set */
 #define INSTRUCTION_WRITE	0x02
@@ -995,6 +996,11 @@ static int mcp251x_can_probe(struct spi_device *spi)
 	clk = devm_clk_get_optional(&spi->dev, NULL);
 	if (IS_ERR(clk))
 		return PTR_ERR(clk);
+
+	pdata = devm_kzalloc(&spi->dev, sizeof(*pdata), GFP_KERNEL);
+	if (!pdata)
+		return -ENOMEM;
+	of_property_read_u32(spi->dev.of_node, "oscillator_frequency", &pdata->oscillator_frequency);
 
 	freq = clk_get_rate(clk);
 	if (freq == 0 && pdata)

@@ -12,6 +12,7 @@ Required properties:
 Optional properties:
  - vdd-supply: Regulator that powers the CAN controller.
  - xceiver-supply: Regulator that powers the CAN transceiver.
+ - oscillator_frequency: Oscillator frequency in Hz.
 
 Example:
 	can0: can@1 {

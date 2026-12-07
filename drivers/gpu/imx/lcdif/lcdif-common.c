@@ -673,6 +673,12 @@ static int lcdif_of_parse_resets(struct lcdif_soc *lcdif)
 	return 0;
 }
 
+void lcdif_reset(struct lcdif_soc *lcdif)
+{
+	/* Pull LCDIF out of reset */
+	writel(0x0, lcdif->base + LCDIF_CTRL);
+}
+
 static int imx_lcdif_probe(struct platform_device *pdev)
 {
 	int ret;
@@ -720,7 +726,8 @@ static int imx_lcdif_probe(struct platform_device *pdev)
 	platform_set_drvdata(pdev, lcdif);
 
 	atomic_set(&lcdif->rpm_suspended, 0);
-	pm_runtime_enable(dev);
+	/* move to lcdif crtc enable */
+	/* pm_runtime_enable(dev); */
 	atomic_inc(&lcdif->rpm_suspended);
 
 	dev_dbg(dev, "%s: probe end\n", __func__);
@@ -730,7 +737,8 @@ static int imx_lcdif_probe(struct platform_device *pdev)
 
 static int imx_lcdif_remove(struct platform_device *pdev)
 {
-	pm_runtime_disable(&pdev->dev);
+	/* move to lcdif crtc disable */
+	/* pm_runtime_disable(&pdev->dev); */
 
 	return 0;
 }

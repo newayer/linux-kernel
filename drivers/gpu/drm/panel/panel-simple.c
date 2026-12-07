@@ -3520,6 +3520,138 @@ struct panel_desc_dsi {
 	unsigned int lanes;
 };
 
+static const struct drm_display_mode lt8912b_hdmi_mode = {
+	.clock		= 148500,
+	.hdisplay	= 1920,
+	.hsync_start	= 1920 + 88,
+	.hsync_end	= 1920 + 88 + 148,
+	.htotal 	= 1920 + 88 + 148 + 44,
+	.vdisplay	= 1080,
+	.vsync_start	= 1080 + 4,
+	.vsync_end	= 1080 + 4 + 36,
+	.vtotal 	= 1080 + 4 + 36 + 5,
+	.vrefresh	= 60,
+	.width_mm	= 94,
+	.height_mm	= 151,
+	.flags		= DRM_MODE_TYPE_DRIVER | DRM_MODE_TYPE_PREFERRED,
+};
+
+static const struct panel_desc_dsi lt8912b_hdmi = {
+	.desc = {
+		.modes = &lt8912b_hdmi_mode,
+		.num_modes = 1,
+		.bpc = 8,
+		.bus_format = MEDIA_BUS_FMT_RGB888_1X24,
+		.size = {
+			.width = 94,
+			.height = 151,
+		},
+	},
+	.flags = MIPI_DSI_MODE_VIDEO | MIPI_DSI_MODE_VIDEO_SYNC_PULSE |
+				MIPI_DSI_MODE_VIDEO_HSE,
+	.format = MIPI_DSI_FMT_RGB888,
+	.lanes = 4,
+};
+
+static const struct drm_display_mode g104x1_l04_mode = {
+	.clock		= 62500,
+	.hdisplay	= 1024,
+	.hsync_start	= 1024 + 136,
+	.hsync_end	= 1024 + 136 + 160,
+	.htotal 	= 1024 + 136 + 160 + 24,
+	.vdisplay	= 768,
+	.vsync_start	= 768 + 3,
+	.vsync_end	= 768 + 3 + 29,
+	.vtotal 	= 768 + 3 + 29 + 6,
+	.vrefresh	= 60,
+	.width_mm	= 94,
+	.height_mm	= 151,
+	.flags		= DRM_MODE_TYPE_DRIVER | DRM_MODE_TYPE_PREFERRED,
+};
+
+static const struct panel_desc_dsi g104x1_l04 = {
+	.desc = {
+		.modes = &g104x1_l04_mode,
+		.num_modes = 1,
+		.bpc = 8,
+		.bus_format = MEDIA_BUS_FMT_RGB888_1X24,
+		.size = {
+			.width = 108,
+			.height = 272,
+		},
+	},
+	.flags = MIPI_DSI_MODE_VIDEO | MIPI_DSI_MODE_VIDEO_SYNC_PULSE |
+				MIPI_DSI_MODE_VIDEO_HSE,
+	.format = MIPI_DSI_FMT_RGB888,
+	.lanes = 4,
+};
+
+static const struct drm_display_mode amelin_aml070wxii4006_mode = {
+	.clock		= 67200,
+	.hdisplay	= 800,
+	.hsync_start	= 800 + 80,
+	.hsync_end	= 800 + 80 + 20,
+	.htotal 	= 800 + 80 + 20 + 20,
+	.vdisplay	= 1280,
+	.vsync_start	= 1280 + 15,
+	.vsync_end	= 1280 + 15 + 6,
+	.vtotal 	= 1280 + 15 + 6 + 8,
+	.vrefresh	= 60,
+	.width_mm	= 94,
+	.height_mm	= 151,
+	.flags		= DRM_MODE_TYPE_DRIVER | DRM_MODE_TYPE_PREFERRED,
+};
+
+
+static const struct panel_desc_dsi amelin_aml070wxii4006 = {
+	.desc = {
+		.modes = &amelin_aml070wxii4006_mode,
+		.num_modes = 1,
+		.bpc = 8,
+		.bus_format = MEDIA_BUS_FMT_RGB888_1X24,
+		.size = {
+			.width = 108,
+			.height = 272,
+		},
+	},
+	.flags = MIPI_DSI_MODE_VIDEO | MIPI_DSI_MODE_VIDEO_BURST |
+			MIPI_DSI_MODE_VIDEO_HSE | MIPI_DSI_MODE_LPM,
+	.format = MIPI_DSI_FMT_RGB888,
+	.lanes = 4,
+};
+
+static const struct drm_display_mode amelin_aml070jdi4001_mode = {
+	.clock = 155493,
+	.hdisplay = 1200,
+	.hsync_start = 1200 + 48,
+	.hsync_end = 1200 + 48 + 32,
+	.htotal = 1200 + 48 + 32 + 60,
+	.vdisplay = 1920,
+	.vsync_start = 1920 + 3,
+	.vsync_end = 1920 + 3 + 5,
+	.vtotal = 1920 + 3 + 5 + 6,
+	.vrefresh = 60,
+	.width_mm	= 95,
+	.height_mm	= 151,
+};
+
+static const struct panel_desc_dsi amelin_aml070jdi4001 = {
+	.desc = {
+		.modes = &amelin_aml070jdi4001_mode,
+		.num_modes = 1,
+		.bpc = 8,
+		.bus_format = MEDIA_BUS_FMT_RGB888_1X24,
+		.size = {
+			.width = 108,
+			.height = 272,
+		},
+	},
+	.flags = MIPI_DSI_MODE_VIDEO | MIPI_DSI_MODE_VIDEO_BURST |
+			MIPI_DSI_MODE_VIDEO_HSE | MIPI_DSI_MODE_LPM,
+	.format = MIPI_DSI_FMT_RGB888,
+	.lanes = 4,
+};
+
 static const struct drm_display_mode auo_b080uan01_mode = {
 	.clock = 154500,
 	.hdisplay = 1200,
@@ -3724,6 +3856,18 @@ static const struct panel_desc_dsi osd101t2045_53ts = {
 
 static const struct of_device_id dsi_of_match[] = {
 	{
+		.compatible = "lontium,lt8912b-hdmi",
+		.data = &lt8912b_hdmi
+	}, {
+		.compatible = "innolux,g104x1-l04",
+		.data = &g104x1_l04
+	}, {
+		.compatible = "amelin,aml070wxii4006",
+		.data = &amelin_aml070wxii4006
+	}, {
+		.compatible = "amelin,aml070jdi4001",
+		.data = &amelin_aml070jdi4001
+	}, {
 		.compatible = "auo,b080uan01",
 		.data = &auo_b080uan01
 	}, {

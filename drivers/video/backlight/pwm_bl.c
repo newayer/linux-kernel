@@ -572,6 +572,17 @@ static int pwm_backlight_probe(struct platform_device *pdev)
 	if (!state.period && (data->pwm_period_ns > 0))
 		state.period = data->pwm_period_ns;
 
+	/*
+	 * Setup brightness from fdt default-brightness-level when first initialization
+	 * duty cycle = period * proportion
+	 * e.g.
+	 * brightness-levels = <0 4 8 16 32 64 128 255>
+	 * default-brightness-level = <6>
+	 * duty cycle = period * (128 / 255)
+	 */
+	state.duty_cycle = state.period *
+		data->levels[data->dft_brightness] / data->levels[data->max_brightness];
+
 	ret = pwm_apply_state(pb->pwm, &state);
 	if (ret) {
 		dev_err(&pdev->dev, "failed to apply initial PWM state: %d\n",

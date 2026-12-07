@@ -2317,8 +2317,10 @@ static int mxsfb_probe(struct platform_device *pdev)
 		}
 	}
 
+	/* To keep u-boot logo display, set as normal mode. Otherwise lcdif will be reset. */
+	host->cur_blank = FB_BLANK_NORMAL;
+
 	if (!host->enabled) {
-		writel(0, host->base + LCDC_CTRL);
 		mxsfb_set_par(fb_info);
 		mxsfb_enable_controller(fb_info);
 		pm_runtime_get_sync(&host->pdev->dev);

@@ -250,7 +250,7 @@ static struct esdhc_soc_data usdhc_imx8qxp_data = {
 static struct esdhc_soc_data usdhc_imx8mm_data = {
 	.flags = ESDHC_FLAG_USDHC | ESDHC_FLAG_STD_TUNING
 			| ESDHC_FLAG_HAVE_CAP1 | ESDHC_FLAG_HS200
-			| ESDHC_FLAG_HS400 | ESDHC_FLAG_HS400_ES
+			/* | ESDHC_FLAG_HS400 | ESDHC_FLAG_HS400_ES */ /* It will auto adapt to HS400, but som-tlimx8 doesn't support */
 			| ESDHC_FLAG_CQHCI | ESDHC_FLAG_BUSFREQ
 			| ESDHC_FLAG_STATE_LOST_IN_LPMODE,
 };

@@ -2182,6 +2182,8 @@ static struct uart_driver imx_uart_uart_driver = {
 	.cons           = IMX_CONSOLE,
 };
 
+#define RDC_PDAP70 ioremap(0x303d0518, 4)  /*  RDC Memory Map/Register Definition */
+
 #ifdef CONFIG_OF
 /*
  * This function returns 1 iff pdev isn't a device instatiated by dt, 0 iff it
@@ -2214,6 +2216,9 @@ static int imx_uart_probe_dt(struct imx_port *sport,
 
 	if (of_get_property(np, "rts-gpios", NULL))
 		sport->have_rtsgpio = 1;
+
+	if (of_get_property(np, "uart4-route-to-a53", NULL))
+		__raw_writel(0xFF, RDC_PDAP70);	/* UART4 route to A53 */
 
 	return 0;
 }

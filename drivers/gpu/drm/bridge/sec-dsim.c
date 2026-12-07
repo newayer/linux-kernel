@@ -23,6 +23,7 @@
 #include <linux/module.h>
 #include <linux/of_graph.h>
 #include <linux/pm_runtime.h>
+#include <linux/clk/clk-conf.h>
 #include <drm/bridge/sec_mipi_dsim.h>
 #include <drm/drmP.h>
 #include <drm/drm_atomic_helper.h>
@@ -479,6 +480,7 @@ set_rate:
 }
 
 static void sec_mipi_dsim_irq_init(struct sec_mipi_dsim *dsim);
+static void sec_mipi_dsim_irq_clean(struct sec_mipi_dsim *dsim);
 
 /* For now, dsim only support one device attached */
 static int sec_mipi_dsim_host_attach(struct mipi_dsi_host *host,
@@ -1338,6 +1340,28 @@ int sec_mipi_dsim_check_pll_out(void *driver_private,
 }
 EXPORT_SYMBOL(sec_mipi_dsim_check_pll_out);
 
+int sec_mipi_dsim_init_pll_out_late(void *driver_private/*,
+				const struct drm_display_mode *mode*/)
+{
+	int ret;
+	struct sec_mipi_dsim *dsim = driver_private;
+
+	ret = of_clk_set_defaults(dsim->dev->of_node, false);
+	if (ret < 0) {
+		printk("test of_clk_set_defaults\n");
+		return ret;
+	}
+
+	/* set suitable rate for phy ref clock */
+	ret = sec_mipi_dsim_set_pref_rate(dsim);
+	if (ret) {
+		dev_err(dsim->dev, "failed to set pll ref clock rate\n");
+		return ret;
+	}
+
+	return ret;
+}
+
 static void sec_mipi_dsim_bridge_enable(struct drm_bridge *bridge)
 {
 	int ret;
@@ -1460,6 +1484,21 @@ static bool sec_mipi_dsim_bridge_mode_fixup(struct drm_bridge *bridge,
 	int private_flags;
 	struct sec_mipi_dsim *dsim = bridge->driver_private;
 
+	static bool fixup_once = true;
+
+	if (fixup_once) {
+		/* disable data transfer of dsim */
+		sec_mipi_dsim_set_standby(dsim, false);
+
+		/* disable esc clock & byte clock */
+		sec_mipi_dsim_disable_clkctrl(dsim);
+
+		/* disable dsim pll */
+		sec_mipi_dsim_disable_pll(dsim);
+
+		fixup_once = false;
+	}
+
 	/* Since mipi dsi cannot do color conversion,
 	 * so the pixel format output by mipi dsi should
 	 * be the same with the pixel format recieved by
@@ -1567,6 +1606,8 @@ void sec_mipi_dsim_resume(struct device *dev)
 	clk_prepare_enable(dsim->clk_pllref);
 
 	clk_prepare_enable(dsim->clk_cfg);
+
+	sec_mipi_dsim_irq_clean(dsim);
 
 	sec_mipi_dsim_irq_init(dsim);
 
@@ -1727,6 +1768,22 @@ static void sec_mipi_dsim_irq_init(struct sec_mipi_dsim *dsim)
 	}
 }
 
+static void sec_mipi_dsim_irq_clean(struct sec_mipi_dsim *dsim)
+{
+	sec_mipi_dsim_irq_clear(dsim, PLLSTABLE);
+	sec_mipi_dsim_irq_clear(dsim, SWRSTRELEASE);
+
+	if (dsim->panel) {
+		sec_mipi_dsim_irq_clear(dsim, SFRPLFIFOEMPTY);
+		sec_mipi_dsim_irq_clear(dsim, SFRPHFIFOEMPTY);
+		sec_mipi_dsim_irq_clear(dsim, LPDRTOUT);
+		sec_mipi_dsim_irq_clear(dsim, TATOUT);
+		sec_mipi_dsim_irq_clear(dsim, RXDATDONE);
+		sec_mipi_dsim_irq_clear(dsim, RXTE);
+		sec_mipi_dsim_irq_clear(dsim, RXACK);
+	}
+}
+
 static irqreturn_t sec_mipi_dsim_irq_handler(int irq, void *data)
 {
 	uint32_t intsrc, status;
@@ -1874,6 +1931,8 @@ int sec_mipi_dsim_bind(struct device *dev, struct device *master, void *data,
 
 	dev_set_drvdata(dev, dsim);
 
+/* remove to late for u-boot logo */
+#if 0
 	pm_runtime_get_sync(dev);
 	version = dsim_read(dsim, DSIM_VERSION);
 	WARN_ON(version != pdata->version);
@@ -1887,6 +1946,7 @@ int sec_mipi_dsim_bind(struct device *dev, struct device *master, void *data,
 		dev_err(dev, "failed to set pll ref clock rate\n");
 		return ret;
 	}
+#endif
 
 	ret = devm_request_irq(dev, dsim->irq,
 			       sec_mipi_dsim_irq_handler,

@@ -16,7 +16,7 @@
  */
 
 struct mcp251x_platform_data {
-	unsigned long oscillator_frequency;
+	unsigned int oscillator_frequency;
 };
 
 #endif /* !_CAN_PLATFORM_MCP251X_H */

@@ -1791,6 +1791,9 @@ static int spi_imx_probe(struct platform_device *pdev)
 					master->cs_gpios[i]);
 				goto out_spi_bitbang;
 			}
+
+			/* Set cs_gpio direction to output */
+			gpio_direction_output(master->cs_gpios[i], 1);
 		}
 	}
 

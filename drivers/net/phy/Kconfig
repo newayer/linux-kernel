@@ -316,6 +316,11 @@ config BCM87XX_PHY
 	help
 	  Currently supports the BCM8706 and BCM8727 10G Ethernet PHYs.
 
+config MOTORCOMM_PHY
+	tristate "Drivers for Motorcomm PHYs"
+	---help---
+	Supports the Motorcomm PHY.
+
 config BCM_CYGNUS_PHY
 	tristate "Broadcom Cygnus/Omega SoC internal PHY"
 	depends on ARCH_BCM_IPROC || COMPILE_TEST

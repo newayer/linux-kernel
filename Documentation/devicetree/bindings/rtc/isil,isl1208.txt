@@ -23,6 +23,7 @@ Optional properties:
 	Value 0 enables internal pull-up on evin pin, 1 disables it.
 	Default will leave the non-volatile configuration of the pullup
 	as is.
+ - "uie-disabled": Disable rtc uie(update interrupt enable)
 
 Example isl1219 node with #IRQ pin connected to SoC gpio1 pin12 and #EVDET pin
 connected to SoC gpio2 pin 24 and internal pull-up enabled in EVIN pin.

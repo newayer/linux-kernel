@@ -146,6 +146,9 @@ static void lcdif_crtc_atomic_flush(struct drm_crtc *crtc,
 	return;
 }
 
+extern void lcdif_reset(struct lcdif_soc *lcdif);
+static bool reset_lcdif_flag = true;
+
 static void lcdif_crtc_atomic_enable(struct drm_crtc *crtc,
 				     struct drm_crtc_state *old_crtc_state)
 {
@@ -154,6 +157,12 @@ static void lcdif_crtc_atomic_enable(struct drm_crtc *crtc,
 	struct drm_display_mode *mode = &crtc->state->adjusted_mode;
 	struct imx_crtc_state *imx_crtc_state = to_imx_crtc_state(crtc->state);
 	struct videomode vm;
+
+	if (reset_lcdif_flag) {
+		lcdif_reset(lcdif);
+	}
+
+	pm_runtime_enable(lcdif_crtc->dev->parent);
 
 	drm_display_mode_to_videomode(mode, &vm);
 
@@ -168,6 +177,11 @@ static void lcdif_crtc_atomic_enable(struct drm_crtc *crtc,
 		vm.flags |= DISPLAY_FLAGS_PIXDATA_NEGEDGE;
 
 	pm_runtime_get_sync(lcdif_crtc->dev->parent);
+	if (reset_lcdif_flag) {
+		pm_runtime_put_sync(lcdif_crtc->dev->parent);
+		pm_runtime_get_sync(lcdif_crtc->dev->parent);
+		reset_lcdif_flag = false;
+	}
 
 	lcdif_set_mode(lcdif, &vm);
 
@@ -197,8 +211,35 @@ static void lcdif_crtc_atomic_disable(struct drm_crtc *crtc,
 
 	lcdif_disable_controller(lcdif);
 
-	pm_runtime_put(lcdif_crtc->dev->parent);
+	pm_runtime_put_sync(lcdif_crtc->dev->parent);
+	pm_runtime_disable(lcdif_crtc->dev->parent);
 }
+
+static bool lcdif_crtc_mode_fixup(struct drm_crtc *crtc,
+			   const struct drm_display_mode *mode,
+			   struct drm_display_mode *adjusted_mode)
+{
+	struct lcdif_crtc *lcdif_crtc = to_lcdif_crtc(crtc);
+	struct lcdif_soc *lcdif = dev_get_drvdata(lcdif_crtc->dev->parent);
+	static bool fixup_once = true;
+
+	if (fixup_once) {
+		spin_lock_irq(&crtc->dev->event_lock);
+		if (crtc->state->event) {
+			drm_crtc_send_vblank_event(crtc, crtc->state->event);
+			crtc->state->event = NULL;
+		}
+		spin_unlock_irq(&crtc->dev->event_lock);
+
+		drm_crtc_vblank_off(crtc);
+
+		lcdif_disable_controller(lcdif);
+
+		fixup_once = false;
+	}
+
+	return true;
+ }
 
 static const struct drm_crtc_helper_funcs lcdif_helper_funcs = {
 	.atomic_check	= lcdif_crtc_atomic_check,
@@ -206,6 +247,7 @@ static const struct drm_crtc_helper_funcs lcdif_helper_funcs = {
 	.atomic_flush	= lcdif_crtc_atomic_flush,
 	.atomic_enable	= lcdif_crtc_atomic_enable,
 	.atomic_disable	= lcdif_crtc_atomic_disable,
+	.mode_fixup     = lcdif_crtc_mode_fixup,
 };
 
 static int lcdif_enable_vblank(struct drm_crtc *crtc)
